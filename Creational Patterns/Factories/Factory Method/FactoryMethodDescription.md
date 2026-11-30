@@ -42,6 +42,14 @@ Let's consider what advantages this pattern gives:
 3. It encapsulates object creation logic, so client code doesn't need to worry about instantiation details.
 4. It keeps creation in one place. Product-specific setup (configuration, initial state) can live inside the concrete creator instead of being repeated across the code base.
 
+## Preventing direct instantiation
+
+The pattern itself doesn't stop a client from bypassing the factory: if `Car` is `public` with a `public` constructor, anyone can write `new Car()`. To enforce the use of the factory, rely on access control:
+
+- Make product constructors `internal` (or `private`, with the factory nested in the product), so code outside the assembly can only get a product through the factory.
+- Make the concrete products `internal` and expose only the `public` product interface, so clients can't even name the concrete classes.
+- Declare the factory method `protected` when the creator has its own operation that uses the product, so clients go through that operation and don't call the factory method directly.
+
 ## Drawbacks
 
 The code becomes more complex. You have to maintain two parallel hierarchies, and every new product usually requires a new creator subclass as well.

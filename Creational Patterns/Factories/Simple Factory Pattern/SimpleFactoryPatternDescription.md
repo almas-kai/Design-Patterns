@@ -13,13 +13,20 @@ Note that Simple Factory is not one of the GoF patterns, and it is not the same 
 
 1. Define a base class (or interface) for the various types of products.
 2. Define a factory class (often `static`) with a method that returns the appropriate product based on the input parameters. The method returns the base class (or interface) defined in step one.
-3. Implement the factory method so that it determines and returns the correct product based on the provided input (e.g. with a `switch`).
+3. Implement the factory so that it returns the correct product. This can be a single method that determines the product based on the provided input (e.g. with a `switch`), or a separate method per product (e.g. `GetPhoneProduct`, `GetComputerProduct`), where each method constructs its specific product in its own way.
 4. The client code uses the factory class instead of instantiating a product directly.
 
 ```csharp
 IProduct myPhone = Factory.GetProduct("phone");
 Console.WriteLine(myPhone.GetProductDescription());
 ```
+
+## Preventing direct instantiation
+
+The pattern itself doesn't stop a client from bypassing the factory: if `Phone` is `public` with a `public` constructor, anyone can write `new Phone()`. To enforce the use of the factory, rely on access control:
+
+- Make product constructors `internal` (or `private`, with the factory nested in the product), so code outside the assembly can only get a product through the factory.
+- Make the concrete products `internal` and expose only the `public` product interface, so clients can't even name the concrete classes.
 
 ## Pros
 
