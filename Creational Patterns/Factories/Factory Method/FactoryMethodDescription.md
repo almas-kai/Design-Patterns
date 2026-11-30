@@ -46,7 +46,8 @@ Let's consider what advantages this pattern gives:
 
 The pattern itself doesn't stop a client from bypassing the factory: if `Car` is `public` with a `public` constructor, anyone can write `new Car()`. To enforce the use of the factory, rely on access control:
 
-- Make product constructors `internal` (or `private`, with the factory nested in the product), so code outside the assembly can only get a product through the factory.
+- Make product constructors `internal` so code outside the assembly can only get a product through the factory.
+- Use nested classes for strict enforcement, even inside the same assembly. A nested class can access the private members of its containing class, but not the other way around. So either give the product a `private` constructor and nest the factory inside it, or nest a `private` product class inside the factory (it implements the `public` interface, so clients can't name it). The trade-off is that the product becomes coupled to its factory, and files get harder to read and test. With Factory Method, each concrete creator would have to hide its own product, which is possible but harder to follow.
 - Make the concrete products `internal` and expose only the `public` product interface, so clients can't even name the concrete classes.
 - Declare the factory method `protected` when the creator has its own operation that uses the product, so clients go through that operation and don't call the factory method directly.
 
