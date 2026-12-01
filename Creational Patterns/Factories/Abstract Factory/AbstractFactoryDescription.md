@@ -28,7 +28,7 @@ Each method of an abstract factory (`GetScreen`, `GetProcessor`) is a factory me
 
 The pattern itself doesn't stop a client from bypassing the factories: if `Amoled` is `public` with a `public` constructor, anyone can write `new Amoled()` and mix it with a product from another family. To enforce the use of the factories, rely on access control:
 
-- Make product constructors `internal` so code outside the assembly can only get a product through a factory.
+- Make product constructors `internal` so code outside the assembly can only get a product through a factory. 
 - Make the concrete products `internal` and expose only the `public` product interfaces, so clients can't even name the concrete classes.
 - Use nested classes for strict enforcement, even inside the same assembly. A nested class can access the private members of its containing class, but not the other way around. The trade-off is that products become coupled to their factory, and files get harder to read and test.
 
