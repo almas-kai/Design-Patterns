@@ -1,22 +1,17 @@
-using System;
-
 namespace Singleton;
 
 ///<summary>
-///  The simplest version of singleton, should be used in single-threaded environment.
+///  The simplest version of singleton: eager initialization through a static field.
+///  It is thread-safe, because the runtime runs static field initializers only once.
+///  The downside is that the instance is created when the type is initialized (possibly before the first access), even if nobody uses it.
 ///</summary>
-public sealed class SimpleSingleton{
-    /* 
-        Static initialization method of getting only one instance (as you know static members of a class initialized only once). It is initialized eagerly.
-    */
-    private static readonly SimpleSingleton _onlyInstance = new SimpleSingleton();
+public sealed class SimpleSingleton
+{
+    private static readonly SimpleSingleton _instance = new();
+
     public Guid Uniqueness { get; private set; } = Guid.NewGuid();
 
-    private SimpleSingleton(){}
+    private SimpleSingleton() { }
 
-    public static SimpleSingleton GetSimpleSingleton{
-        get{
-            return _onlyInstance;
-        }
-    }
+    public static SimpleSingleton Instance => _instance;
 }
