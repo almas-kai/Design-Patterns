@@ -20,7 +20,7 @@ Note that cloning doesn't call your constructor logic when you use `MemberwiseCl
 Think carefully whether to use shallow or deep copying:
 
 - A shallow copy copies the fields, so reference-type fields in the original and in the clone point to the same objects.
-- A deep copy also copies the objects that the fields refer to. You can write it by hand, or use serialization (e.g. to JSON and back). Serialization is slower, it usually skips private state, and it has trouble with circular references.
+- A deep copy also copies the objects that the fields refer to. You can write it by hand, or use serialization: serialize the object, then deserialize the result into a new object (see [Deep copy with serialization](#deep-copy-with-serialization)).
 
 C# has `ICloneable`, but it doesn't specify whether the cloning must be deep or not, and it returns `object`, so callers need a cast. For that reason define your own interface, ideally a generic one that returns the concrete type:
 
@@ -43,6 +43,41 @@ public SuperComputer Clone()
 ```
 
 Sometimes a prototype registry is added: a store of ready-made, preconfigured prototypes that clients clone by a key, instead of building objects from scratch.
+
+## Deep copy with serialization
+
+Serializing an object and deserializing the result gives you a deep copy, because the whole object graph is written out and then rebuilt. It's convenient when the graph is big, but it is slower than a manual copy and allocates more. The serializer you choose decides what exactly gets copied:
+
+**JSON** (`System.Text.Json`)
+
+- The most common choice. It's readable and has no extra dependencies.
+- It copies public properties by default. Fields need `IncludeFields`, and private members are skipped unless you mark them (e.g. with `[JsonInclude]`).
+- It needs a public parameterless constructor, or a constructor marked with `[JsonConstructor]`. Constructor logic runs during deserialization.
+- Circular references throw by default. Set `ReferenceHandler` to `Preserve` (keeps the references) or `IgnoreCycles` (drops them).
+- If you serialize through a base type, the clone loses the derived type unless you configure polymorphism (e.g. `[JsonDerivedType]`).
+
+**XML** (`XmlSerializer` or `DataContractSerializer`)
+
+- `XmlSerializer` copies public read/write properties and fields, and needs a public parameterless constructor. It doesn't support circular references or interface-typed members.
+- `DataContractSerializer` is opt-in (`[DataContract]` and `[DataMember]`), can copy private members, doesn't call constructors, and can preserve object references (`preserveObjectReferences: true`).
+- XML is more verbose and slower than JSON, so it's rarely the best choice for cloning unless you already use it.
+
+**Binary**
+
+- `BinaryFormatter` must not be used. It is insecure, and it has been removed from modern .NET (it always throws since .NET 9), so it's not an option on this project.
+- If you need a compact and fast binary format, use a third-party library such as MessagePack, protobuf-net or MemoryPack. They are fast, but they usually require attributes or a schema on your types.
+
+A generic JSON helper looks like this:
+
+```csharp
+public static T DeepClone<T>(T source)
+{
+    string json = JsonSerializer.Serialize(source);
+    return JsonSerializer.Deserialize<T>(json)!;
+}
+```
+
+Whichever you choose, check that the clone actually equals the original in the parts you care about. Serializers silently skip what they can't handle (private state, ignored members, unsupported types), so the result can be a partial copy.
 
 ## Pros
 
