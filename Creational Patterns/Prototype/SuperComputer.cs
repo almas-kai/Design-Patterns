@@ -1,17 +1,18 @@
-using System;
-
 namespace Prototype;
 
 ///<summary>
 ///  The class that utilizes the Prototype pattern.
 ///</summary>
-public class SuperComputer : ISuperComputerPrototype
+public class SuperComputer : IPrototype<SuperComputer>
 {
     public int MeaningOfLife { get; private set; }
-    public object Clone()
+
+    public SuperComputer Clone()
     {
-        return new SuperComputer { MeaningOfLife = this.MeaningOfLife };
+        // A shallow copy is enough here, because the only field is a value type.
+        return (SuperComputer)MemberwiseClone();
     }
+
     public void FindMeaningOfLife()
     {
         Console.WriteLine("Calculating ...");
