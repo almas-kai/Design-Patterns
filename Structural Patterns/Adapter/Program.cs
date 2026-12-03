@@ -1,18 +1,19 @@
-﻿namespace Adapter;
+namespace Adapter;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
-        IProductImporter productImporter = new ProductImporter();
-        foreach(var v in productImporter.GetAutoParts()){
-            Console.WriteLine(v);
-        }
+        PrintParts(new ProductImporter());
+        PrintParts(new ThirdPartyCatalogAdapter(new ThirdPartyCatalog()));
+    }
 
-        IThirdPartyProductImporter thirdPartyProductImporter = new ThirdPartyProductImporter();
-        IProductImporter productImporter2 = new Adapter(thirdPartyProductImporter);
-        foreach(var f in productImporter2.GetAutoParts()){
-            Console.WriteLine(f);
+    // The client only knows IProductImporter, it doesn't care where the parts come from.
+    static void PrintParts(IProductImporter importer)
+    {
+        foreach (AutoPart part in importer.GetAutoParts())
+        {
+            Console.WriteLine(part);
         }
     }
 }
