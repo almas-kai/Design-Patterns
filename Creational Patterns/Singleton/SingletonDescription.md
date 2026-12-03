@@ -27,6 +27,15 @@ There are three common ways to implement it:
 * It's hard to unit-test, because classes are tightly coupled to the concrete singleton and can't easily get a fake in its place. State can also leak between tests.
 * Reflection and serialization can create a second instance if you don't protect against it.
 
+## Variation: Monostate (Borg)
+
+Monostate gets the same result as Singleton (all code shares one state) without limiting the number of instances (`MonostateConfig`). Clients create objects with `new` as usual, but every object reads and writes the same `static` fields, so they behave as one.
+
+* **Instantiation:** no private constructor and no `Instance` access point. The sharing is hidden inside the class.
+* **Identity:** two Monostate objects are different references (`ReferenceEquals` is `false`), yet changing one changes the other. In a Singleton they are literally the same object.
+* **Inheritance:** it can be subclassed, and the subclasses share the state too. A Singleton is usually `sealed`.
+* **Drawbacks:** it is still global state (hidden dependencies, hard to test), the state is not lazy, callers can be surprised that "separate" objects affect each other, and thread safety is on you (the example uses a `lock`). It is rarely used in C#, a static class or a DI singleton usually fits better.
+
 ## Alternative: the DI container
 
 In modern C# apps you usually don't write the pattern by hand. You register the service with a singleton lifetime in the dependency injection container (e.g. `services.AddSingleton<IMyService, MyService>()`). The container creates one instance and passes it to the classes that need it through their constructors. You get the "one instance" guarantee without global access and without the testing problems.

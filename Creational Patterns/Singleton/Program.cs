@@ -17,5 +17,11 @@ class Program
         Parallel.For(0, instances.Length, i => instances[i] = ThreadSafeSingleton.Instance);
         int distinct = instances.Distinct().Count();
         Console.WriteLine($"ThreadSafe: {ThreadSafeSingleton.Instance.Uniqueness}, distinct instances from 1000 parallel requests: {distinct}");
+
+        // Monostate: two different objects, one shared state.
+        MonostateConfig config1 = new();
+        MonostateConfig config2 = new();
+        config1.Theme = "dark";
+        Console.WriteLine($"Monostate: config2.Theme = {config2.Theme}, same instance: {ReferenceEquals(config1, config2)}");
     }
 }
