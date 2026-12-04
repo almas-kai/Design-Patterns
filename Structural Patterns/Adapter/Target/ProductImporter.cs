@@ -1,6 +1,8 @@
 namespace Adapter;
 
-// Our system's own implementation of the target interface.
+///<summary>
+///  Our system's own implementation of the target interface.
+///</summary>
 public class ProductImporter : IProductImporter
 {
     public List<AutoPart> GetAutoParts()

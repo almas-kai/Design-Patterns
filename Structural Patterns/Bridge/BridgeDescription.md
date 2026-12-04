@@ -1,27 +1,46 @@
 # Bridge Structural Pattern
 
-Divides the abstraction from the implementation, so that they can vary independently. This pattern is suitable when you need to develop abstraction and implementation independently.
+Bridge splits a class that grows in two independent directions into two separate hierarchies: an **abstraction** and an **implementation**. The abstraction holds a reference to the implementation and delegates the low-level work to it. Both hierarchies can then be extended on their own.
 
-In simpler words, when your class is large, and it's extending in two different directions, you could divide this class into the implementation and abstraction parts. The abstraction part hides the complexity and delegates tasks to the implementation part. So, in this case you essentially you maintain two different hierarchies: abstraction hierarchy: you have different refined abstractions (concrete implementers of the abstraction); implementation hierarchy, you have different types of implementations that will be used in refined abstractions.
+Example: `Character` (Archer, Swordsman) is the abstraction, `IWeapon` (Sword, Bow, Staff) is the implementation. Without Bridge you would need a class for every combination (ArcherWithBow, ArcherWithSword, ...). With Bridge, 2 characters and 3 weapons are 5 classes, not 6, and every new type adds one class instead of a whole row or column.
 
-## Implementation Steps
+## Roles
 
-1) Your class can't be extended in two different directions as that can get messy. So, identify these two different directions and split them. One part will become abstraction and the second one will become implementation. Abstraction uses implementation.
-2) Determine the general logic that clients use when working with the abstraction class.
-3) Identify the general logic the different types of implementations will have, and define an interface for the implementations.
-4) Your abstraction class must have a 'has-a' relationship with the implementation interface.
-5) The abstraction delegates most of its work to an implementation.
-6) Define different types of refined abstractions if needed.
-7) The clients will only pass the implementation type (concrete implementation) to the abstraction and work with the abstraction only.
+* **Abstraction** (`Character`): defines the high-level interface and holds the reference to the implementor.
+* **Refined abstraction** (`Archer`, `Swordsman`): variations of the high-level logic. They add their own behaviour (the archer's 1.5x bonus, the swordsman's +5) and use the weapon for the rest.
+* **Implementor** (`IWeapon`): the interface for the low-level part. It doesn't have to match the abstraction's interface.
+* **Concrete implementor** (`Sword`, `Bow`, `Staff`): the actual implementations.
+* **Client** (`Program`): creates the abstraction, passes a concrete implementor to it, and works only with the abstraction.
+
+## Implementation steps
+
+1. Find the two independent dimensions in your class (e.g. "what kind of character" and "what weapon it uses").
+2. Define the operations the abstraction needs from the implementation, and put them in an interface.
+3. Create the concrete implementations of that interface.
+4. In the abstraction, add a field of the implementor type and take it through the constructor (a setter or `Equip` method enables run-time switching).
+5. Create refined abstractions if needed.
 
 ## Pros
 
-1) OCP is respected. You can introduce new types of refined abstractions or new implementation types independently of each other.
-2) Improved maintainability.
+* OCP: new abstractions and new implementations can be added independently of each other.
+* Avoids the class explosion of inheritance (N x M classes become N + M).
+* The implementation can be switched at run-time (`Equip`).
+* SRP: the high-level logic and the platform/low-level details are separated.
 
-## In What Cases To Use?
+## Cons
 
-1) When you have a monolithic class that has more than one reason to be extended.
-2) When you need the ability to switch to a different implementation at run-time.
-3) When you want to share an implementation among multile objects.
-4) When both abstraction and implementation need to be extended.
+* More indirection and more types. It is overkill for a class with only one dimension of change.
+* It has to be planned at the start, because splitting an existing class afterwards is hard.
+
+## Compared with other patterns
+
+* **Adapter** makes two existing, incompatible interfaces work together and is applied after the fact. Bridge is designed up front so that the two sides can evolve separately.
+* **Strategy** looks the same structurally (an object delegates to an interchangeable object). Strategy swaps one algorithm inside one class. Bridge splits a whole class hierarchy in two.
+* **Abstract Factory** can create and configure the right implementor for the abstraction.
+
+## When to use it
+
+1. A class has more than one reason to be extended (two orthogonal dimensions).
+2. You need to switch the implementation at run-time.
+3. You want to share one implementation among several abstractions.
+4. Both the abstraction and the implementation should be extensible by subclassing.

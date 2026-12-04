@@ -1,6 +1,8 @@
 namespace Adapter;
 
-// The third-party class (the "adaptee"). Imagine we can't change it. Its interface is incompatible with IProductImporter.
+///<summary>
+///  The third-party class (the "adaptee"). Imagine we can't change it. Its interface is incompatible with <see cref="IProductImporter"/>.
+///</summary>
 public class ThirdPartyCatalog
 {
     public ThirdPartyPart[] FetchItems()

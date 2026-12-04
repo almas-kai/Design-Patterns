@@ -1,4 +1,11 @@
+namespace Bridge;
+
+///<summary>
+///  Implementor: the weapon-specific part, independent of any character type.
+///</summary>
 interface IWeapon
 {
-	public string UseWeapon();
+    string Name { get; }
+    int Damage { get; }
+    string Use();
 }

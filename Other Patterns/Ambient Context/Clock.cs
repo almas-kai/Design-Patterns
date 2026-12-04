@@ -21,12 +21,16 @@ public sealed class FixedClock(DateTime now) : IClock
 ///</summary>
 public static class ClockContext
 {
-    // AsyncLocal keeps the override scoped to the current async flow, so parallel code or tests don't affect each other.
+    ///<summary>
+    ///  Keeps the override scoped to the current async flow, so parallel code or tests don't affect each other.
+    ///</summary>
     private static readonly AsyncLocal<IClock?> _override = new();
 
     public static IClock Current => _override.Value ?? new SystemClock();
 
-    // Replaces the clock until the returned scope is disposed, then restores the previous one.
+    ///<summary>
+    ///  Replaces the clock until the returned scope is disposed, then restores the previous one.
+    ///</summary>
     public static IDisposable Use(IClock clock)
     {
         IClock? previous = _override.Value;

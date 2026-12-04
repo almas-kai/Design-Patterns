@@ -1,6 +1,8 @@
 namespace Adapter;
 
-// Our own model.
+///<summary>
+///  Our own model.
+///</summary>
 public class AutoPart(string name, int amount, decimal price)
 {
     public string Name { get; set; } = name;

@@ -1,6 +1,8 @@
 namespace Adapter;
 
-// Object adapter: implements our interface and wraps the incompatible class (composition).
+///<summary>
+///  Object adapter: implements our interface and wraps the incompatible class (composition).
+///</summary>
 public class ThirdPartyCatalogAdapter(ThirdPartyCatalog catalog) : IProductImporter
 {
     public List<AutoPart> GetAutoParts()
