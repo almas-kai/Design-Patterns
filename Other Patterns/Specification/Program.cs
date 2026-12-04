@@ -2,19 +2,39 @@
 
 class Program
 {
-	static void Main(string[] args)
-	{
-		List<int> numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    static void Main()
+    {
+        List<Product> products =
+        [
+            new("Laptop", "Electronics", 1200m, 5),
+            new("Headphones", "Electronics", 80m, 0),
+            new("Mouse", "Electronics", 25m, 40),
+            new("Novel", "Books", 15m, 12),
+            new("Textbook", "Books", 90m, 3),
+        ];
 
-		Console.WriteLine($"Before filter: {string.Join(", ", numbers)}.");
+        // Small rules, defined once.
+        Specification<Product> inStock = new InStockSpecification();
+        Specification<Product> electronics = new InCategorySpecification("Electronics");
+        Specification<Product> cheap = new PriceBelowSpecification(100m);
 
-		ISpecification<int> evenSpecification = new IsEvenSpecification();
-		ISpecification<int> dividedBy5Specification = new IsDividedBySpecification(5);
+        // Selection: the same rules combined into a bigger one.
+        Specification<Product> cheapAvailableElectronics = electronics.And(cheap).And(inStock);
+        Print("Cheap electronics in stock", products.Where(cheapAvailableElectronics.IsSatisfiedBy));
 
-		ISpecification<int> andSpecification = new AndSpecification<int>(evenSpecification, dividedBy5Specification);
+        Specification<Product> notElectronics = electronics.Not();
+        Print("Everything except electronics", products.Where(notElectronics.IsSatisfiedBy));
 
-		numbers = NumbersFilter.Filter(numbers, andSpecification);
+        Specification<Product> booksOrCheap = new InCategorySpecification("Books").Or(cheap);
+        Print("Books or cheap", products.Where(booksOrCheap.IsSatisfiedBy));
 
-		Console.WriteLine($"After filter: {string.Join(", ", numbers)}.");
+        // Validation: the very same specification checks a single object.
+        Product headphones = products[1];
+        Console.WriteLine($"Can '{headphones.Name}' be ordered? {inStock.IsSatisfiedBy(headphones)}");
+    }
+
+    static void Print(string title, IEnumerable<Product> products)
+    {
+        Console.WriteLine($"{title}: {string.Join(", ", products.Select(p => p.Name))}");
     }
 }
