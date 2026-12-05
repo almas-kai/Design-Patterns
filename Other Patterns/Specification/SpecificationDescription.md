@@ -52,3 +52,14 @@ A good specification serves several purposes with the same code:
 * **Composite**: the composite specifications (And, Or, Not) are a Composite tree of rules.
 * **Strategy**: a specification is similar to a strategy that returns a boolean, but its purpose is to describe and combine rules.
 * **Repository**: the repository is the natural consumer.
+
+## JavaScript
+
+* A specification is just a predicate function: `(product) => product.stock > 0`.
+* `and`, `or` and `not` are small higher-order functions that take predicates and return a new predicate, and the result goes straight into `Array.filter`.
+* A class hierarchy is only needed if you want rules with names, state or extra metadata.
+
+## TypeScript
+
+* `type Spec<T> = (candidate: T) => boolean`, with generic `and<T>`, `or<T>`, `not<T>` combinators, keeps rules fully typed.
+* A type-guard specification (`(c): c is Premium`) also narrows the type inside the `if` that uses it.

@@ -14,3 +14,14 @@ The pattern is useful in these cases (it is assumed that the construction proces
 ## C\#
 Nuances:
   * In C# enable fluent chaining via returning `this` in builders (this is called fluent builder pattern).
+
+## JavaScript
+
+* Often not needed: an object literal with spread and an options object with default values already builds complex objects step by step.
+* Fluent chaining is the same as in C#: each method does `return this`.
+* A `build()` method is still useful to validate the state, and it can `Object.freeze` the result.
+
+## TypeScript
+
+* The built type can be an `interface` with `readonly` fields, and the builder can collect values in a `Partial<T>` and return a complete `T` from `build()`.
+* The polymorphic `this` return type keeps chained calls typed correctly.

@@ -40,3 +40,13 @@ The pattern itself doesn't stop a client from bypassing the factory: if `Phone` 
 1. OCP is violated. When you add a new product, you need to change the factory class. Factory Method solves this by moving the creation into subclasses.
 2. Scalability can be a problem if your factory is responsible for the creation of a lot of products.
 3. If the product is selected by a string, an unknown or mistyped value is only detected at runtime. Using an `enum` or a separate method per product moves that check to compile time.
+
+## JavaScript
+
+* A plain function that returns an object is already a simple factory, and it doesn't need `new`.
+* A lookup object (key to function or constructor) replaces the `switch`, and adding a product means adding an entry, which also fixes the OCP problem.
+
+## TypeScript
+
+* A union of string literals as the key (`type Kind = "car" | "bike"`) turns a mistyped key into a compile error, which fixes the runtime-string problem from the cons.
+* A `Record<Kind, () => Product>` lookup makes the compiler require an entry for every kind.

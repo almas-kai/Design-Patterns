@@ -54,3 +54,14 @@ The pattern itself doesn't stop a client from bypassing the factory: if `Car` is
 ## Drawbacks
 
 The code becomes more complex. You have to maintain two parallel hierarchies, and every new product usually requires a new creator subclass as well.
+
+## JavaScript
+
+* The classic form works with classes: the base class method is overridden by subclasses.
+* Since functions are values, the factory function is often passed in as a parameter instead, which removes the parallel hierarchy.
+* There are no abstract methods. The base method can `throw` as a "not implemented" guard.
+
+## TypeScript
+
+* `abstract` classes and `abstract` methods exist, so a subclass that forgets to implement the factory method is a compile error. They are erased at runtime, though.
+* A `protected` constructor helps to keep products from being created directly, but only at compile time.

@@ -39,3 +39,14 @@ Monostate gets the same result as Singleton (all code shares one state) without 
 ## Alternative: the DI container
 
 In modern C# apps you usually don't write the pattern by hand. You register the service with a singleton lifetime in the dependency injection container (e.g. `services.AddSingleton<IMyService, MyService>()`). The container creates one instance and passes it to the classes that need it through their constructors. You get the "one instance" guarantee without global access and without the testing problems.
+
+## JavaScript
+
+* An ES module is evaluated once and then cached, so exporting an instance (or plain object) from a module is already a singleton. The `static instance` form is rarely needed.
+* The caveat: duplicated package copies or different resolved paths produce separate module instances, and then there are two "singletons".
+* Monostate is simply module-level state shared by all callers.
+
+## TypeScript
+
+* A `private constructor` blocks `new` in the type checker only. It does nothing at runtime, so exporting a single instance from a module is the safer approach.
+* `readonly` on the exported instance or its fields protects the shared state from reassignment.

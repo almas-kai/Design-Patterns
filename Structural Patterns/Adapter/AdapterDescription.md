@@ -42,3 +42,13 @@ Cons:
 * **Facade** defines a new, simpler interface for a whole subsystem. Adapter makes an existing interface match one that already exists.
 * **Decorator** keeps the same interface and adds behaviour. Adapter changes the interface.
 * **Bridge** is designed up front to separate abstraction from implementation. Adapter is applied afterwards to make existing, incompatible things work together.
+
+## JavaScript
+
+* Duck typing means no target interface is needed. The adapter is a small object or function that exposes the method names the client expects and calls the adaptee inside.
+* A `Proxy` can adapt dynamically, for example by mapping every call to a differently named method.
+
+## TypeScript
+
+* The target is an `interface`, and the adapter `implements` it, so the compiler checks that every method is mapped.
+* A `Proxy` is typed loosely, so you often have to cast the result back to the target type.

@@ -44,3 +44,13 @@ A plain fluent builder (one class, every setter returns `this`) lets any step be
 ## Cost
 
 Boilerplate scales linearly with step count — one interface per step, each wired up once in the implementation. Making a step genuinely optional, rather than just repeatable, needs extra interface branching, which gets unwieldy fast. Not reflection- or serialization-friendly, same as any interface-heavy design.
+
+## JavaScript
+
+* There are no compile-time interfaces to force the step order, so plain JavaScript can only check it at runtime (throw if a step is called out of order).
+* In TypeScript the step interfaces work the same as in C#.
+
+## TypeScript
+
+* Each step is an interface whose method returns the next step's interface, so calling steps out of order, or `build()` too early, is a compile error.
+* This is checked only at compile time, because the types are erased in the emitted JavaScript.

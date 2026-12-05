@@ -89,3 +89,15 @@ Whichever you choose, check that the clone actually equals the original in the p
 
 1. Deep copying objects with circular references or complex graphs is tricky.
 2. Every class that supports cloning has to implement it, and has to keep it up to date when fields are added.
+
+## JavaScript
+
+* JavaScript is natively prototype-based: `Object.create(proto)` makes an object that inherits from another one, and the prototype chain is the language's core mechanism.
+* Spread (`{ ...obj }`) and `Object.assign` copy only one level (shallow).
+* `structuredClone` makes a deep copy, including `Date`, `Map`, `Set` and circular references. It throws on functions, and it drops the prototype, so class instances come back as plain objects without their methods.
+* A `JSON.parse(JSON.stringify(obj))` round trip is a deep copy only for plain data: dates become strings, `Map` and `Set` become `{}`, and `undefined` and functions are lost.
+
+## TypeScript
+
+* A small `interface Cloneable<T> { clone(): T }` is the usual contract.
+* `structuredClone<T>` is typed as returning `T`, but a class instance comes back as a plain object without methods, so the type can be wrong. Rebuild the instance, or write an explicit `clone()`.

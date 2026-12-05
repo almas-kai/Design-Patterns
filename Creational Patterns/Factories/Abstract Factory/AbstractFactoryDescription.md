@@ -43,3 +43,13 @@ The pattern itself doesn't stop a client from bypassing the factories: if `Amole
 
 1. Adding a new kind of product is hard. You have to change the abstract factory and every concrete factory, and implement the new product's hierarchy.
 2. The code becomes more complex: the number of interfaces and classes grows quickly with every new family and every new kind of product.
+
+## JavaScript
+
+* A family is simply an object (or module) with several factory functions. Swapping the object swaps the whole family, and no interface is needed.
+* There are no `private` or `internal` constructors. Restrict instantiation by not exporting the class from its module, by using closures, or by requiring a module-private `Symbol` token in the constructor. This is the JavaScript counterpart of the nested-class approach.
+
+## TypeScript
+
+* The family is an `interface` with one creation method per product, and each concrete factory `implements` it, so a factory that misses a product won't compile.
+* `private` and `protected` constructors are compile-time only. Use `#private` fields or a module-private class when a real runtime guarantee is needed.

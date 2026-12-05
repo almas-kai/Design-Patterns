@@ -31,3 +31,12 @@ The override is stored in `AsyncLocal<T>`, so it is scoped to the current async 
 * It's global state, so tests can leak into each other if the override isn't restored.
 * With per-thread or `AsyncLocal` scope, the value can silently differ depending on where the code runs.
 * In modern .NET prefer constructor injection (e.g. `TimeProvider`, `ILogger`). Use Ambient Context only when injecting would be too noisy.
+
+## JavaScript
+
+* In Node.js the counterpart of `AsyncLocal` is `AsyncLocalStorage` from `node:async_hooks`: `run(store, callback)` sets the value, and `getStore()` reads it anywhere in the same async flow.
+* Browsers have no built-in equivalent yet (the AsyncContext proposal is meant to add one).
+
+## TypeScript
+
+* `AsyncLocalStorage<Store>` is generic, so `getStore()` returns `Store | undefined`, and the compiler makes you handle the missing-context case.

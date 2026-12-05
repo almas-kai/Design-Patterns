@@ -53,3 +53,14 @@ Streams are the classic example: `new GZipStream(new BufferedStream(new FileStre
 * **Composite**: a decorator is like a composite with one child, but it adds behavior instead of aggregating results.
 * **Chain of Responsibility**: similar chain structure, but a handler may stop the chain. A decorator always passes the call on (usually).
 * **Strategy**: a strategy replaces the guts of an object, a decorator wraps its outside.
+
+## JavaScript
+
+* The idiomatic form is a higher-order function that takes a function and returns a wrapped one with extra behavior. Wrappers stack by calling one on the result of another.
+* Express and Koa middleware work on the same idea: each layer wraps the next one.
+* Decorator syntax (`@decorator`, supported by TypeScript 5 and a TC39 proposal) is a language feature that helps apply this, but it is not the pattern itself.
+
+## TypeScript
+
+* A generic wrapper such as `<A extends unknown[], R>(fn: (...args: A) => R) => (...args: A) => R` keeps the exact signature of the decorated function.
+* TypeScript 5 supports the standard decorator syntax for classes and methods. The older `experimentalDecorators` option is a different, legacy implementation.

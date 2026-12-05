@@ -45,3 +45,12 @@ The CRTP recursive-generic builder gets order-free chaining by having every leve
 ## Cost
 
 A facet instance is allocated on every navigation access — harmless in cost, but a reminder that facet-wrapper identity should never be compared or relied on, only the shared product's identity. The base class's set of navigation properties has to be kept in sync by hand as facets are added or removed; nothing enforces that every facet actually stays reachable from the base. The "pass the existing product through, never construct a new one" discipline still has to be applied correctly at the root — the pattern doesn't eliminate that requirement, it just requires satisfying it once instead of at every level of a generic chain.
+
+## JavaScript
+
+* The root builder exposes each facet through a getter that returns a facet builder sharing the same object being built.
+* Every facet returns the root (or `this`), so the chain can switch between facets in a single expression.
+
+## TypeScript
+
+* Each facet is a class with typed getters on the root, so autocomplete shows which facet you are in and what it can set.

@@ -44,3 +44,13 @@ Build an object by recording a sequence of configuration steps as functions, the
 ## Cost
 
 A closure allocation and a list entry per step, plus a fold over that list at the end — real indirection compared to writing straight to fields, and overkill for a builder with a handful of simple, non-reused steps. The recursive-generic self-type risk is inherited wholesale from the CRTP builder; going "functional" only changes *when* mutation happens, not that risk. Debugging is also a step removed: a bad value surfaces at build time, inside the fold, one level away from whichever step actually queued it.
+
+## JavaScript
+
+* Very natural, because functions are first-class values and closures are cheap.
+* Steps are stored in an array and applied with `reduce`, or composed into one function with a small `pipe` helper.
+
+## TypeScript
+
+* A step is a typed function, for example `type Step = (product: Product) => void`, and the builder keeps a `Step[]`.
+* Generics let one builder base work for any product type.

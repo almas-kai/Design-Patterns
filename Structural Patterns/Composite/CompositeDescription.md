@@ -47,3 +47,13 @@ Where do `Add` and `Remove` live?
 * **Iterator** and **Visitor** are often used to traverse a Composite tree or to run operations over it without adding them to the element classes.
 * **Flyweight** can be used to save memory when the tree has many identical leaves.
  
+
+## JavaScript
+
+* Leaves and containers only need to share the same method names. No common interface is required, and recursion does the work.
+* The DOM is the best-known example: an element and its `children` form a tree, and you can treat a single node or a whole subtree the same way.
+
+## TypeScript
+
+* Besides the class form, a tree can be a discriminated union (`type Node = File | Folder`, with a `kind` field). A `switch` on `kind` is then checked for exhaustiveness.
+* In the interface form, `children` can exist only on the container type, which gives the "safe" variant for free.

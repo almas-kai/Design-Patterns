@@ -44,3 +44,12 @@ Example: `Character` (Archer, Swordsman) is the abstraction, `IWeapon` (Sword, B
 2. You need to switch the implementation at run-time.
 3. You want to share one implementation among several abstractions.
 4. Both the abstraction and the implementation should be extensible by subclassing.
+
+## JavaScript
+
+* The implementor is passed into the abstraction (constructor or setter), exactly as in C#. Duck typing replaces the interface.
+* When the implementor has one operation, a plain function often replaces the whole implementor class.
+
+## TypeScript
+
+* The implementor is an `interface`. Because typing is structural, any object with the right shape works as an implementor, with no `implements` needed.

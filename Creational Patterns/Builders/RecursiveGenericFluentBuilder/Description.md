@@ -149,3 +149,12 @@ These two patterns solve opposite problems; pick the one matching the actual req
 ## Cost
 
 Unreadable to anyone who hasn't seen the trick. Generic constraint errors are cryptic. Even the correct (flat) form gets unwieldy past \~3–4 facets. Reserve this for library-grade APIs where order-independent fluent chaining is a hard requirement. For an ordinary POCO, a plain linear builder is simpler, safer, and just as usable.
+
+## JavaScript
+
+* The trick is not needed. Types are not checked at compile time, so a base-class method that does `return this` already returns the derived instance.
+* In TypeScript the polymorphic `this` type gives the same result without the recursive generic.
+
+## TypeScript
+
+* A method declared to return `this` returns the type of the subclass it is called on, so inherited fluent methods keep the full derived type with no recursive generic.
