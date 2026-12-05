@@ -5,25 +5,29 @@ namespace Decorator;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
-        string message = "Hello, World!";
+        IPrinter plain = new ConsolePrinter();
+        plain.Print("Plain text.");
 
-        // Default implementation: just prints text. No decorators so far.
-        AbstractPrinter printable = new ConsolePrinter();
-        printable.Print("Printing text (no decorators): " + message);
+        // Each decorator wraps the previous one, the original object is untouched.
+        IPrinter bold = new BoldDecorator(plain);
+        bold.Print("Bold text.");
 
-        // Default and bold (simply put bold): prints test in bold. Applying bold decorator.
-        printable = new BoldDecorator(printable);
-        printable.Print("Printing text in bold (applied bold decorator): " + message);
+        IPrinter boldItalic = new ItalicDecorator(bold);
+        boldItalic.Print("Bold and italic text.");
 
-        // Default + Bold + Italic: prints text in bold & in italic. Added one more decorator.
-        printable = new ItalicDecorator(printable);
-        printable.Print("Printing text in italic & bold (Added one more decorator): " + message);
+        // The plain printer can still be used, or decorated differently.
+        IPrinter italic = new ItalicDecorator(plain);
+        italic.Print("Italic text only.");
 
-        // Default and italic: prints text in italic. New fresh object with only one decorator.
-        AbstractPrinter printable2 = new ConsolePrinter();
-        printable2 = new ItalicDecorator(printable2);
-        printable2.Print("Printing text in italic (applied italic decorator): " + message);
+        // Order matters: the outermost decorator runs first, and the inner ones see its result.
+        // Here the prefix runs first, then bold wraps the whole thing, so the prefix is bold too.
+        IPrinter prefixThenBold = new PrefixDecorator(new BoldDecorator(plain), "[INFO] ");
+        prefixThenBold.Print("Prefix is bold.");
+
+        // Here bold runs first, then the prefix is added in front of the bold text, so the prefix is not bold.
+        IPrinter boldThenPrefix = new BoldDecorator(new PrefixDecorator(plain, "[INFO] "));
+        boldThenPrefix.Print("Prefix is not bold.");
     }
 }

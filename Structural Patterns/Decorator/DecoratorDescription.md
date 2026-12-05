@@ -1,35 +1,55 @@
-# Decorator Structural Pattern
+# Decorator Design Pattern
 
-In some sense it is an alternative to inheritance. So you can introduce new functionality (responsibilities) without breaking existing code (Open-Closed Principle). Often this pattern is used to add (or remove) new functionality (responsibilities) dynamically.
+Decorator adds behavior to an object by wrapping it in another object with the same interface. Wrappers can be stacked, added and removed at runtime, and the wrapped object and its other users don't change. It is also called Wrapper.
 
-## Pros & Cons
+Example: `ConsolePrinter` prints plain text. `BoldDecorator`, `ItalicDecorator` and `PrefixDecorator` wrap any `IPrinter` and change the message before passing it on, so `new ItalicDecorator(new BoldDecorator(new ConsolePrinter()))` prints bold italic text.
 
-### Pros
+## The problem it solves
 
-1. Very well suited to follow the SRP, OCP, and separation of concerns.
-2. Can be used instead of inheritance.
-3. Can be used to dynamically add / remove responsibilities from objects. Which makes it very flexible.
+Extending behavior with inheritance is static and combinatorial. Bold, italic, and prefixed printers in every combination would need a subclass for each: `BoldPrinter`, `ItalicPrinter`, `BoldItalicPrinter`, `PrefixedBoldPrinter`, ... Decorator uses composition instead: each feature is one small class, and combinations are built at runtime.
 
-### Cons
+## Roles
 
-1. It can introduce complexity, thus making the codebase hard to understand and maintain.
-2. The order in which dependencies are applied can affect the final object's behavior in an unexpected way.
-3. Performance overhead is added for each wrapper.
-4. Some objects just aren't well suited to be used with decorators. It might be because of complex initialization logic, or specific ordering of wrappers, or anything else. They are just not well suited.
+* **Component** (`IPrinter`): the interface shared by the real object and the wrappers.
+* **Concrete Component** (`ConsolePrinter`): the object that does the real work.
+* **Base Decorator** (`PrinterDecorator`): implements the component interface, holds a reference to another component, and forwards calls to it.
+* **Concrete Decorators** (`BoldDecorator`, `ItalicDecorator`, `PrefixDecorator`): add behavior before or after (or instead of) forwarding the call.
+* **Client**: builds the chain, in the order it needs.
 
-## Additional Notes
+## Implementation steps
 
-The pattern is used to add new functionality without breaking existing one, while doing it all dynamically. This is what makes this pattern so flexible.
+1. Make sure the primary object has a clear interface, and extract it if needed.
+2. Create the base decorator that implements the interface and wraps another instance of it.
+3. Create concrete decorators that override the methods they care about and call the base for the rest.
+4. Let the client create the decorators and compose them.
 
-The decorator pattern is also called the wrapper pattern, because it uses composition to introduce new functionality.
+## Order matters
 
-## Example
+The outermost decorator runs first, and each inner one sees the result. `Prefix(Bold(printer))` adds the prefix and then bolds everything, so the prefix is bold. `Bold(Prefix(printer))` makes the message bold first and then adds the prefix, so the prefix is not bold. See `Program.cs`.
 
-Suppose you are creating a realistic video game about armored vehicles, in which you simulate damaging system. Depending on where you get shot at, the damage will be different, and so the outcome. The vehicles also have the ability to repair itself. This is where the wrapper pattern comes in handy. The vehicles can change their models, functionalities, and / or appearance depending on taking or repairing damaged zones. All of this must happen dynamically, so you add or remove decorators.
+## Pros
 
-## Implementation Details
+* Adds behavior without changing existing classes (OCP).
+* Each decorator has one job (SRP), and features can be combined freely.
+* Behavior can be added and removed at runtime.
+* A flexible alternative to subclassing, and it also works with sealed classes.
 
-1. Extract common logic of the primary class and its future layers' to the interface.
-2. Implement base interface that other wrappers will use. Define a polymorphic field that represents the wrapped object.
-3. Create concrete wrappers that follow the common interface defined in the second step.
-4. Make sure that client code is responsible for creating decorators and composing them in the way the client needs.
+## Cons
+
+* Many small classes, and long chains are hard to read and debug.
+* The result depends on the order of wrappers (see above).
+* It is hard to remove one specific wrapper from the middle of a chain.
+* Every layer adds an extra call.
+* The decorator is not the same object as the original, so identity checks and type checks (`is`, `as`) see the wrapper.
+
+## In .NET
+
+Streams are the classic example: `new GZipStream(new BufferedStream(new FileStream(...)), ...)` wraps a stream in other streams that add buffering and compression. ASP.NET Core `DelegatingHandler` for `HttpClient` works in a similar way.
+
+## Compared with other patterns
+
+* **Proxy**: the same structure, but a proxy controls access to its object (lazy loading, caching, security) and usually creates or manages it itself. A decorator adds responsibilities and is composed by the client.
+* **Adapter**: changes the interface of an object. A decorator keeps the interface the same.
+* **Composite**: a decorator is like a composite with one child, but it adds behavior instead of aggregating results.
+* **Chain of Responsibility**: similar chain structure, but a handler may stop the chain. A decorator always passes the call on (usually).
+* **Strategy**: a strategy replaces the guts of an object, a decorator wraps its outside.

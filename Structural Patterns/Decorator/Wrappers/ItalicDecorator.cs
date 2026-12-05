@@ -2,16 +2,10 @@ using Decorator.PrimaryObject;
 
 namespace Decorator.Wrappers;
 
-/// <summary>
-///     The decorator that prints text in italic.
-/// </summary>
-public class ItalicDecorator : BaseDecorator {
-    public ItalicDecorator(AbstractPrinter printer) : base(printer){}
-
-    public override void Print(string message)
-    {
-        Console.Write("\u001b[3m");
-        base.Print(message);
-        Console.Write("\u001b[0");
-    }
+///<summary>
+///  Concrete Decorator: makes the message italic using ANSI escape codes.
+///</summary>
+public sealed class ItalicDecorator(IPrinter inner) : PrinterDecorator(inner)
+{
+    public override void Print(string message) => base.Print($"\e[3m{message}\e[23m");
 }
