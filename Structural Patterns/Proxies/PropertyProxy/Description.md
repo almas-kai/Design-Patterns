@@ -55,6 +55,7 @@ Behavior around a value (validation, change notification, logging, dirty trackin
 * **Observer**: the `Changed` event is an Observer. The property proxy combines it with validation.
 * **Decorator**: also wraps, but adds behavior to an object that keeps its interface.
 * **Value proxy**: gives an immutable value its own type and meaning (`Percentage`), while a property proxy controls access to a mutable slot. See `../ValueProxy`.
+* **Composite proxy**: stands in for a whole object whose fields live in shared arrays, to keep an object-style API over a fast memory layout. See `../CompositeProxy`.
 
 ## JavaScript
 

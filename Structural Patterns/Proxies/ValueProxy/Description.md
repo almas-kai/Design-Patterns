@@ -79,6 +79,7 @@ If something has to react to access (notify on change, validate on write), you w
 * **Property proxy**: controls how a mutable value is accessed (validation, `Changed` event). A value proxy gives an immutable value its own type and behavior. It has no events.
 * **Proxy**: the classic one shares an interface with a real object and controls access to it. A value proxy has no real subject behind it, it replaces the raw value.
 * **Flyweight**: shares one object for many identical values to save memory. A value proxy is about meaning, though small value types (`Percentage`) are cheap anyway.
+* **Composite proxy**: a handle for one item of a structure of arrays. A value proxy gives a number meaning, a composite proxy gives a layout an object-style API. See `../CompositeProxy`.
 * **Adapter**: converts an incompatible interface. A value proxy converts between forms of a value (`FromFraction`, `FromPoints`).
 
 ## JavaScript
