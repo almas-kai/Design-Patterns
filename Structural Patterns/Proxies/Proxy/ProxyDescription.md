@@ -23,6 +23,7 @@ You need to add something around an object (access control, caching, logging, la
 * **Caching proxy**: stores results and answers repeated requests itself.
 * **Logging proxy**: records calls, results, and failures.
 * **Smart reference**: tracks the use of the object, for example to release it when nobody uses it any more.
+* **Property proxy**: stands in for a single value instead of a whole object, to add validation or change notification. It has its own example and description in `../PropertyProxy`.
 
 ## Implementation steps
 
