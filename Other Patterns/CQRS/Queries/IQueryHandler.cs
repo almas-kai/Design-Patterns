@@ -1,7 +1,6 @@
 namespace CQRS;
 
-internal interface IQueryHandler<TQuery, TResult>
-	where TQuery : IQuery<TResult>
+internal interface IQueryHandler<in TQuery, out TResult>
 {
-	public TResult Handle(TQuery query);
+    TResult Handle(TQuery query);
 }

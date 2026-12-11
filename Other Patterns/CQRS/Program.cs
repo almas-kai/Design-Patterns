@@ -1,19 +1,24 @@
-﻿namespace CQRS;
+using CQRS;
 
-class Program
+var writeDb = new WriteDatabase();
+var readDb = new ReadDatabase();
+
+var createUser = new CreateUserCommandHandler(writeDb, readDb);
+var renameUser = new RenameUserCommandHandler(writeDb, readDb);
+var getUser = new GetUserQueryHandler(readDb);
+
+var id = createUser.Handle(new CreateUserCommand("Alice", "alice@example.com"));
+Console.WriteLine($"Created a user, ID: {id}");
+Console.WriteLine($"Query: {getUser.Handle(new GetUserQuery(id))?.DisplayName}");
+
+renameUser.Handle(new RenameUserCommand(id, "Alice Smith"));
+Console.WriteLine($"After rename: {getUser.Handle(new GetUserQuery(id))?.DisplayName}");
+
+try
 {
-	static void Main(string[] args)
-	{
-		var db = new DatabaseFake();
-
-		var createHandler = new CreateUserCommandHandler(db);
-		var userId = createHandler.Handle(new CreateUserCommand("Alice"));
-
-		Console.WriteLine($"A new user is created, it's ID is {userId}.");
-
-		var queryHandler = new GetUserQueryHandler(db);
-		var userName = queryHandler.Handle(new GetUserQuery(userId));
-
-		Console.WriteLine($"Username of the user is {userName}.");
-    }
+    createUser.Handle(new CreateUserCommand(" ", "nobody@example.com"));
+}
+catch (ArgumentException ex)
+{
+    Console.WriteLine($"Command rejected: {ex.Message}");
 }

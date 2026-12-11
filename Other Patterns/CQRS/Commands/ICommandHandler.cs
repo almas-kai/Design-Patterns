@@ -1,13 +1,11 @@
 namespace CQRS;
 
-internal interface ICommandHandler<TCommand>
-	where TCommand : ICommand
+internal interface ICommandHandler<in TCommand>
 {
-	public void Handle(TCommand command);
+    void Handle(TCommand command);
 }
 
-internal interface ICommandHandler<TCommand, TResult>
-	where TCommand : ICommand<TResult>
+internal interface ICommandHandler<in TCommand, out TResult>
 {
-	public TResult Handle(TCommand command);
+    TResult Handle(TCommand command);
 }

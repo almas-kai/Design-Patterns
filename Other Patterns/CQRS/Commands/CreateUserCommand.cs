@@ -1,18 +1,21 @@
 namespace CQRS;
 
-internal record CreateUserCommand(string Name) : ICommand<Guid>;
+internal sealed record CreateUserCommand(string Name, string Email);
 
-internal class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, Guid>
+internal sealed class CreateUserCommandHandler(WriteDatabase writeDb, ReadDatabase readDb)
+    : ICommandHandler<CreateUserCommand, Guid>
 {
-	private readonly DatabaseFake _db;
-	public CreateUserCommandHandler(DatabaseFake db)
-	{
-		_db = db;
-	}
-	public Guid Handle(CreateUserCommand command)
-	{
-		var id = Guid.NewGuid();
-		_db.AddUser(id, command.Name);
-		return id;
-	}
+    public Guid Handle(CreateUserCommand command)
+    {
+        if (string.IsNullOrWhiteSpace(command.Name))
+            throw new ArgumentException("Name can't be empty.");
+
+        var user = new User(Guid.NewGuid(), command.Name, command.Email);
+        writeDb.Save(user);
+
+        // Keeping the read side up to date. Real systems usually do this with events, in the background.
+        readDb.Save(new UserView(user.Id, $"{user.Name} <{user.Email}>"));
+
+        return user.Id;
+    }
 }
