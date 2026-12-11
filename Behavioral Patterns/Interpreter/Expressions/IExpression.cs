@@ -1,4 +1,9 @@
-interface IExpression
+namespace Interpreter.Expressions;
+
+/// <summary>
+/// One node of the syntax tree. Every node knows how to compute its own value.
+/// </summary>
+internal interface IExpression
 {
-	public string Interpret();
+    int Interpret(Context context);
 }
