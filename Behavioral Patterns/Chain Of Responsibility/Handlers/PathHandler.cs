@@ -1,22 +1,14 @@
-class PathHandler : HandlerAbstract
+namespace ChainOfResponsibility.Handlers;
+
+///<summary>
+///  Rejects paths the application does not know, passes known ones on.
+///</summary>
+public sealed class PathHandler : Handler
 {
-    private string[] _ValidPaths = new string[]{
-        "/", "/history", "/settings"
-    };
-    public override void HandleRequest(Request request)
-    {
-        Console.WriteLine("The request is being handled by the PathHandler.");
-        if (_ValidPaths.Contains(request.Path))
-        {
-            Console.WriteLine("This is a valid path!");
-            if (_NextHandler is not null)
-            {
-                _NextHandler.HandleRequest(request);
-                return;
-            }
-            Console.WriteLine("Unfortunately there doesn't exist the next handler.");
-            return;
-        }
-        Console.WriteLine("The asked path is not valid.");
-    }
+    private static readonly HashSet<string> ValidPaths = ["/", "/history", "/settings"];
+
+    protected override Response? Process(Request request) =>
+        ValidPaths.Contains(request.Path)
+            ? null
+            : Response.Rejected($"The path '{request.Path}' does not exist.");
 }

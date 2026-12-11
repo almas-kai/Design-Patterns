@@ -1,19 +1,12 @@
-class AuthenticationHandler : HandlerAbstract
+namespace ChainOfResponsibility.Handlers;
+
+///<summary>
+///  Rejects guests, passes everyone else on.
+///</summary>
+public sealed class AuthenticationHandler : Handler
 {
-    public override void HandleRequest(Request request)
-    {
-        Console.WriteLine("The request is being handled by the AuthenticationHandler.");
-        if (request.AuthenticationMode == "Admin")
-        {
-            Console.WriteLine("AuthenticationMode is valid.");
-            if (_NextHandler is not null)
-            {
-                _NextHandler.HandleRequest(request);
-                return;
-            }
-            Console.WriteLine("Unfortunately there doesn't exist the next handler.");
-            return;
-        }
-        Console.WriteLine("The request is not acceptable.");
-    }
+    protected override Response? Process(Request request) =>
+        request.Role == Role.Admin
+            ? null
+            : Response.Rejected($"A {request.Role} is not allowed here.");
 }

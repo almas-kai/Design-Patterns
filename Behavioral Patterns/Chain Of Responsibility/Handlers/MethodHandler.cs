@@ -1,26 +1,15 @@
-class MethodHandler : HandlerAbstract
+namespace ChainOfResponsibility.Handlers;
+
+///<summary>
+///  Does the actual work for the methods it knows. It passes any other method on, and if nobody follows, the chain ends unhandled.
+///</summary>
+public sealed class MethodHandler : Handler
 {
-    public override void HandleRequest(Request request)
+    protected override Response? Process(Request request) => request.Method switch
     {
-        Console.WriteLine("The request is being handled by the MethodHandler.");
-        if (request.Method == "GET")
-        {
-            Console.WriteLine("The request was successully handled. Returning the results.");
-            return;
-        }
-        else if (request.Method == "POST")
-        {
-            if (request.Data is not null)
-            {
-                Console.WriteLine($"The request was successfully handled. Posting the data: {request.Data}.");
-                return;
-            }
-            else
-            {
-                Console.WriteLine($"Cannot post the data that doesn't exist.");
-                return;
-            }
-        }
-        Console.WriteLine("The Method is invalid.");
-    }
+        RequestMethod.Get => Response.Ok($"Returning the results for '{request.Path}'."),
+        RequestMethod.Post when string.IsNullOrEmpty(request.Data) => Response.Rejected("Cannot post data that doesn't exist."),
+        RequestMethod.Post => Response.Ok($"Posting the data: {request.Data}."),
+        _ => null
+    };
 }
