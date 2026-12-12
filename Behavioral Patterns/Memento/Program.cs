@@ -1,25 +1,27 @@
-﻿namespace Memento;
+﻿using Memento;
 
-class Program
+var editor = new TextEditor();
+var history = new History(editor);
+
+Console.WriteLine("1. Save before each change, then edit:");
+history.Save("empty");
+editor.Type("Hello");
+Console.WriteLine(editor);
+
+history.Save("Hello");
+editor.Type(" world");
+Console.WriteLine(editor);
+
+history.Save("Hello world");
+editor.MoveCursor(0);
+editor.Type(">> ");
+Console.WriteLine(editor);
+
+Console.WriteLine("\n2. Undo restores the text and the cursor:");
+IMemento? memento;
+while ((memento = history.Undo()) is not null)
 {
-    static void Main()
-    {
-        CoordinateSystemOriginator originator = new CoordinateSystemOriginator("Internal State", 0, 0);
-        SystemCaretaker caretaker = new SystemCaretaker(originator);
-
-        Console.WriteLine("First Snapshot:");
-        caretaker.MakeSnapshot();
-
-        originator.X = 10;
-        originator.Y = 99;
-        Console.WriteLine("Second Snapshot:");
-        caretaker.MakeSnapshot();
-
-        originator.X = 99;
-        originator.Y = -99;
-
-        caretaker.RestoreLastState();
-
-        caretaker.RollbackToTheBeginning();
-    }
+    Console.WriteLine($"Undo to \"{memento.Name}\": {editor}");
 }
+
+Console.WriteLine("Nothing left to undo.");
