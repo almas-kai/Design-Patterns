@@ -2,12 +2,12 @@ using Interpreter.Expressions;
 
 namespace Interpreter;
 
-/// <summary>
-/// Turns text into a tree of expressions. The parser is not the pattern itself:
-/// the tree can also be built by hand or by any other tool.
-/// Grammar: sum = product (('+' | '-') product)*, product = factor ('*' factor)*,
-/// factor = number | name | '(' sum ')'. Because a product is read inside a sum, '*' binds tighter than '+'.
-/// </summary>
+///<summary>
+///  Turns text into a tree of expressions. The parser is not the pattern itself:
+///  the tree can also be built by hand or by any other tool.
+///  Grammar: sum = product (('+' | '-') product)*, product = factor ('*' factor)*,
+///  factor = number | name | '(' sum ')'. Because a product is read inside a sum, '*' binds tighter than '+'.
+///</summary>
 internal sealed class Parser
 {
     private readonly string _text;

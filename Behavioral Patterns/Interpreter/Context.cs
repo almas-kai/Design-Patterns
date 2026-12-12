@@ -1,8 +1,8 @@
 namespace Interpreter;
 
-/// <summary>
-/// The context: the values of the variables. The same expression tree gives different results for different contexts.
-/// </summary>
+///<summary>
+///  The context: the values of the variables. The same expression tree gives different results for different contexts.
+///</summary>
 internal sealed class Context
 {
     private readonly Dictionary<string, int> _variables = [];

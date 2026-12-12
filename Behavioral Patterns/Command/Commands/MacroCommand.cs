@@ -1,8 +1,8 @@
 namespace Command.Commands;
 
-/// <summary>
-/// A command made of other commands. To the invoker it is one command, so it is undone in one step.
-/// </summary>
+///<summary>
+///  A command made of other commands. To the invoker it is one command, so it is undone in one step.
+///</summary>
 internal sealed class MacroCommand(params ICommand[] commands) : ICommand
 {
     public void Execute()

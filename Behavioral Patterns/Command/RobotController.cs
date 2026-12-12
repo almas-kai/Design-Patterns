@@ -2,10 +2,10 @@ using Command.Commands;
 
 namespace Command;
 
-/// <summary>
-/// The invoker. It runs commands and keeps the history for undo and redo.
-/// It knows only the <see cref="ICommand"/> interface, not the concrete commands or the robot.
-/// </summary>
+///<summary>
+///  The invoker. It runs commands and keeps the history for undo and redo.
+///  It knows only the <see cref="ICommand"/> interface, not the concrete commands or the robot.
+///</summary>
 internal sealed class RobotController
 {
     private readonly Stack<ICommand> _done = new();

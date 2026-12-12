@@ -2,16 +2,15 @@ namespace Command;
 
 internal enum Heading { North, East, South, West }
 
-/// <summary>
-/// The receiver. It does the real work and knows nothing about commands.
-/// </summary>
+///<summary>
+///  The receiver. It does the real work and knows nothing about commands.
+///</summary>
 internal sealed class Robot(string name)
 {
     public int X { get; private set; }
     public int Y { get; private set; }
     public Heading Heading { get; private set; } = Heading.North;
 
-    /// <summary>Moves along the current heading. A negative distance moves backwards.</summary>
     public void Move(int distance)
     {
         switch (Heading)
