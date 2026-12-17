@@ -36,7 +36,7 @@ Skip it when:
 
 1. Find the optional collaborator, and the type (an interface or a base class) the client uses to talk to it.
 2. Write the null object that implements this type. Methods that return nothing are empty. Methods that return a value return a neutral one (an empty list, zero, an empty string, or another null object).
-3. If the null object has no state, make it a singleton: a private constructor and a `static readonly Instance`.
+3. If the null object has no state, make it a singleton: a private constructor and a `static readonly Instance`. A variant (C# 8 and later) is a static member on the interface itself, for example `ILogger.Null`, that returns a private nested null object. No extra type is exposed. But the interface now knows one of its own implementations, and the null object is harder to see as a separate role. This example keeps the separate class.
 4. Give the client the null object instead of `null`. Do it in one place (a default argument, a factory, or the DI container), not in every caller.
 5. Remove the `null` checks from the client.
 
