@@ -43,7 +43,15 @@ Skip it when:
 
 ## Pitfalls
 
-* **Lost observers and memory leaks.** The subject holds a reference to every observer. An observer that forgets to unsubscribe stays in memory as long as the subject lives, and it keeps getting notifications. This is the most common bug with .NET events. Unsubscribe in `Dispose`, return an `IDisposable` from `Subscribe`, or use weak references.
+* **Lost observers and memory leaks** (the "lapsed listener" problem). The subject holds a reference to every observer. An observer that forgets to unsubscribe can't be garbage collected as long as the subject lives, and it keeps getting notifications. This is the most common bug with .NET events.
+  * **When it happens:** the subject lives longer than the observers. Typical cases are a static event, a singleton service, an app-wide event bus, or a long-lived model with short-lived windows, pages or view models subscribed to it. The reverse is safe: if the observer lives longer, the subject is collected when nothing else uses it.
+  * **Hidden cases:** a lambda or anonymous method handler keeps its captured `this` alive, and it is easy to get wrong when you try to remove it with `-=`, unless you stored the delegate in a variable. A "dead" observer also still runs its handler, which can cause wrong behaviour as well as wasted memory.
+  * **How to spot it:** memory grows while a screen is opened and closed repeatedly, or a closed screen still reacts to events. Take two memory snapshots (Visual Studio Diagnostic Tools, dotMemory) and look for instances that should be gone, then follow their reference path back to the subject.
+  * **How to avoid it:**
+    * Unsubscribe when the observer is done with the subject: `-=` or `Unsubscribe` in `Dispose` or in a window's `Closed` handler.
+    * Return an `IDisposable` from `Subscribe`, so the observer unsubscribes by disposing it (the `IObservable<T>` way). It can also be tied to a `CancellationToken` with `token.Register`, so unsubscribing happens in one place.
+    * Use weak references. Either the subject keeps a list of `WeakReference<T>` (and must skip and remove dead entries), or in WPF the observer subscribes through `WeakEventManager`, which does that work for you. A handler can still run until the garbage collector collects the observer.
+    * Give the subject and its observers the same lifetime (for example, create both per screen), so nothing long-lived holds them.
 * **Changing the list during the loop.** If an observer unsubscribes (or subscribes someone) while the subject loops, a `List<T>` throws `InvalidOperationException`. Loop over a copy, as here.
 * **One failing observer.** If one observer throws, the loop stops, and the observers after it are not notified. Decide whether the subject catches the exceptions or lets them out.
 * **Order.** The order of notifications is only an implementation detail. Don't write code that depends on it.
@@ -90,6 +98,7 @@ Skip it when:
 ## JavaScript
 
 * Browsers have it built in: `element.addEventListener('click', handler)` and `removeEventListener` are Observer. `EventTarget` and `CustomEvent` let you do the same on your own objects.
+* The same leak exists in JavaScript: a listener on a long-lived target (such as `window` or `document`) keeps its closure alive. Call `removeEventListener`, or pass `{ signal }` from an `AbortController` to `addEventListener` and call `abort()` to remove all of them at once.
 * The `MutationObserver`, `IntersectionObserver`, `ResizeObserver` and `PerformanceObserver` APIs are observers of the DOM and the page.
 * Node.js has `EventEmitter` (`on`, `off`, `emit`). Unlike a C# event, an `EventEmitter` prints a warning when you add more than 10 listeners for one event, as a hint of a leak.
 * A function is enough as an observer, so no interface is needed: a subject can hold a `Set` of callbacks. `subscribe` can return the unsubscribe function.
