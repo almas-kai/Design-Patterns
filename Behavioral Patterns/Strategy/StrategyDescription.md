@@ -24,7 +24,7 @@ Skip it when:
 
 * There are only two or three ways and they rarely change. A `switch` expression is shorter.
 * The algorithm is one short expression. Pass a delegate (`Func<decimal, decimal>`) instead of writing a class.
-* The algorithm never changes at run time. A plain method, or a generic type parameter, is enough.
+* The algorithm never changes at run time. A plain method, or a static strategy (see "Dynamic and static strategies" below), is enough.
 
 ## Roles
 
@@ -43,6 +43,12 @@ Skip it when:
 6. Make the context call the strategy instead of doing the work itself.
 7. Let the client pick the strategy and give it to the context.
 
+### Dynamic and static strategies
+
+* **Dynamic** (this example, classic GoF): the context holds the strategy as an interface field. It can be swapped at any time, and each call goes through the interface (a virtual call).
+* **Static**: the strategy is a generic type parameter, such as `ShoppingCart<TDiscount> where TDiscount : IDiscountStrategy`. It is fixed at compile time and can't be swapped later. If `TDiscount` is a struct, the JIT compiles a separate copy of the code for it and can inline the call (class type arguments share one copy). With a different interface that declares `static abstract decimal Apply(decimal price);`, the strategy needs no instance at all (`TDiscount.Apply(price)`), but then it can't take settings like `PercentageDiscount`'s percentage. C++ calls this policy-based design.
+* Pick dynamic when the choice depends on run-time data. Pick static when the choice is known in code and the call is hot enough that the speed matters.
+
 ## Pitfalls
 
 * **The client must know the strategies.** It has to know what the strategies do to pick the right one. If the choice is complex, move it to a small factory so the `switch` lives in one place.
@@ -58,7 +64,7 @@ Skip it when:
 * Each algorithm is in its own class and can be tested alone (Single Responsibility).
 * New strategies don't change the context (Open/Closed).
 * The `switch` or `if` chain disappears from the context.
-* The strategy can be swapped at run time.
+* The strategy can be swapped at run time (in the dynamic form).
 * It uses composition instead of inheritance. The context isn't tied to one algorithm by a base class.
 
 ## Cons
@@ -80,7 +86,7 @@ Skip it when:
 ## Compared with other patterns
 
 * **State**: the structure is the same, the intent is different. The client picks a strategy, and strategies usually don't know each other. States switch themselves as the object lives, and they often know the next state.
-* **Template Method**: it changes parts of an algorithm through inheritance, at compile time. Strategy replaces the whole algorithm through composition, at run time.
+* **Template Method**: it changes parts of an algorithm through inheritance, at compile time. Strategy replaces the whole algorithm through composition, usually at run time.
 * **Decorator**: it adds behavior around an object and keeps the same interface. Strategy replaces the behavior inside the context.
 * **Command**: it also turns an action into an object, but a command is a request that can be queued, logged or undone. A strategy is a different way to do the same job.
 * **Bridge**: it has a similar structure, but it separates an abstraction from its implementations at design time. Strategy is for swapping one algorithm.
