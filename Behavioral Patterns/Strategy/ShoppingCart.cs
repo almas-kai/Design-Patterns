@@ -1,13 +1,19 @@
-class ShoppingCart
+namespace Strategy;
+
+///<summary>
+///  The context. It holds a discount strategy and delegates the price calculation to it. The client can replace the strategy at any time.
+///</summary>
+internal sealed class ShoppingCart(decimal subtotal)
 {
-    private IDiscountStrategy _DiscountStrategy = new NoDiscount();
-    public ShoppingCart() { }
-    public void SetDiscountStrategy(IDiscountStrategy discountStrategy)
+    private IDiscountStrategy _discount = new NoDiscount();
+
+    public void SetDiscount(IDiscountStrategy discount)
     {
-        _DiscountStrategy = discountStrategy;
+        _discount = discount;
     }
-    public decimal CalculateTotalPrice(decimal price)
+
+    public decimal GetTotal()
     {
-        return _DiscountStrategy.ApplyDiscount(price);
+        return _discount.Apply(subtotal);
     }
 }

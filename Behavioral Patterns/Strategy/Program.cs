@@ -1,19 +1,14 @@
-﻿namespace Strategy;
+﻿using Strategy;
 
-class Program
-{
-    static void Main()
-    {
-        decimal totalPrice = 1000m;
+var cart = new ShoppingCart(1000m);
 
-        ShoppingCart shoppingCart = new ShoppingCart();
+Console.WriteLine($"1. No discount: {cart.GetTotal()}");
 
-        Console.WriteLine($"Total price with no discount: {shoppingCart.CalculateTotalPrice(totalPrice)}.");
+cart.SetDiscount(new PercentageDiscount(50));
+Console.WriteLine($"2. 50% off: {cart.GetTotal()}");
 
-        shoppingCart.SetDiscountStrategy(new PercentageDiscount(50));
-        Console.WriteLine($"Total price with 50% discount: {shoppingCart.CalculateTotalPrice(totalPrice)}.");
+cart.SetDiscount(new FixedAmountDiscount(100));
+Console.WriteLine($"3. 100 off: {cart.GetTotal()}");
 
-        shoppingCart.SetDiscountStrategy(new FixedAmountDiscount(100));
-        Console.WriteLine($"Total price with 100$ bonus discount: {shoppingCart.CalculateTotalPrice(totalPrice)}.");
-    }
-}
+cart.SetDiscount(new FixedAmountDiscount(5000));
+Console.WriteLine($"4. 5000 off (never below zero): {cart.GetTotal()}");
