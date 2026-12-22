@@ -1,6 +1,13 @@
-interface IVisitor
+namespace Visitor;
+
+///<summary>
+///  The visitor interface. It has one Visit overload per concrete tank type.
+///</summary>
+internal interface IVisitor
 {
-    public void Visit(LightTank lightTank);
-    public void Visit(MediumTank mediumTank);
-    public void Visit(HeavyTank heavyTank);
+    void Visit(LightTank tank);
+
+    void Visit(MediumTank tank);
+
+    void Visit(HeavyTank tank);
 }

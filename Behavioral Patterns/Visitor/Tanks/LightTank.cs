@@ -1,6 +1,10 @@
-class LightTank : TankAbstract
+namespace Visitor;
+
+///<summary>
+///  A concrete element. Accept passes this object to the Visit overload for LightTank.
+///</summary>
+internal sealed class LightTank(int health) : Tank(health)
 {
-    public LightTank(int health) : base(health) { }
     public override void Accept(IVisitor visitor)
     {
         visitor.Visit(this);

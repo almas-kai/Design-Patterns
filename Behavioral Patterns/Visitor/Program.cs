@@ -1,35 +1,24 @@
-﻿namespace Visitor;
+using Visitor;
 
-class Program
+List<Tank> tanks = [new LightTank(25), new MediumTank(200), new HeavyTank(300)];
+
+IVisitor report = new ReportVisitor();
+IVisitor shell = new ArmorPiercingShellVisitor();
+
+Console.WriteLine("Before the hit:");
+foreach (Tank tank in tanks)
 {
-    public static void VisitAllTanks(List<TankAbstract> tanks, IVisitor visitor)
-    {
-        foreach (TankAbstract tank in tanks)
-        {
-            tank.Accept(visitor);
-        }
-    }
-    static void Main()
-    {
-        List<TankAbstract> tanks = new List<TankAbstract>(){
-            new LightTank(100),
-            new MediumTank(200),
-            new HeavyTank(300)
-        };
+    tank.Accept(report);
+}
 
-        IVisitor visitor = new ArmorPiercingShellVisitor();
+Console.WriteLine("Hit:");
+foreach (Tank tank in tanks)
+{
+    tank.Accept(shell);
+}
 
-        Console.WriteLine("HP before hit: ");
-        foreach (TankAbstract tank in tanks)
-        {
-            Console.WriteLine(tank.Health);
-        }
-
-        Console.WriteLine("HP after hit: ");
-        VisitAllTanks(tanks, visitor);
-        foreach (TankAbstract tank in tanks)
-        {
-            Console.WriteLine(tank.Health);
-        }
-    }
+Console.WriteLine("After the hit:");
+foreach (Tank tank in tanks)
+{
+    tank.Accept(report);
 }

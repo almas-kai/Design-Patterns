@@ -1,20 +1,28 @@
-class ArmorPiercingShellVisitor : IVisitor
+namespace Visitor;
+
+///<summary>
+///  A concrete visitor. It is an operation that damages every tank, and the damage depends on the tank type.
+///</summary>
+internal sealed class ArmorPiercingShellVisitor : IVisitor
 {
-    public void Visit(LightTank lightTank)
+    public void Visit(LightTank tank)
     {
-        Console.WriteLine("The armor piercing shell is visiting the light tank: ");
-        lightTank.TakeDamage(30);
+        Hit(tank, "light", 30);
     }
 
-    public void Visit(MediumTank mediumTank)
+    public void Visit(MediumTank tank)
     {
-        Console.WriteLine("The armor piercing shell is visiting the medium tank: ");
-        mediumTank.TakeDamage(20);
+        Hit(tank, "medium", 20);
     }
 
-    public void Visit(HeavyTank heavyTank)
+    public void Visit(HeavyTank tank)
     {
-        Console.WriteLine("The armor piercing shell is visiting the heavy tank: ");
-        heavyTank.TakeDamage(10);
+        Hit(tank, "heavy", 10);
+    }
+
+    private static void Hit(Tank tank, string kind, int damage)
+    {
+        tank.TakeDamage(damage);
+        Console.WriteLine($"The shell hit the {kind} tank for {damage} damage.");
     }
 }
