@@ -1,10 +1,9 @@
-﻿namespace Template_Method;
+﻿using TemplateMethod;
 
-class Program
-{
-    static void Main()
-    {
-        CodeValidatorAbstract codeValidator = new CSharpValidator();
-        codeValidator.ValidateCode();
-    }
-}
+DataImporter csv = new CsvImporter();
+DataImporter json = new JsonImporter();
+
+csv.Import("apple, banana, cherry");
+csv.Import("apple");
+json.Import("[\"red\", \"green\"]");
+json.Import("[]");
